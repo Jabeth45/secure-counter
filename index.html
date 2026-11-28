@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secure Counter</title>
+<meta name="description" content="Owner-only counter on Solana with signer checks, ownership constraints and overflow-safe math.">
+<style>
+  :root {
+    --bg: #0b0f14; --panel: #121923; --line: #223041; --text: #e6edf3;
+    --muted: #93a4b5; --accent: #7ee2a8; --accent-ink: #06210f;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #f6f8fa; --panel: #ffffff; --line: #d6dee6; --text: #14202b;
+            --muted: #566677; --accent: #0f7a43; --accent-ink: #ffffff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 16px 64px; }
+  h1 { font-size: clamp(2rem, 6vw, 2.8rem); margin: 0 0 8px; letter-spacing: -0.02em; }
+  h2 { font-size: 1.1rem; margin: 36px 0 12px; }
+  .lead { color: var(--muted); margin: 0 0 20px; font-size: 1.1rem; }
+  .badge { display: inline-block; font-size: .8rem; padding: 3px 10px; border-radius: 999px;
+           border: 1px solid var(--line); color: var(--accent); margin-bottom: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .label { color: var(--muted); font-size: .85rem; margin-bottom: 6px; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .id { word-break: break-all; font-size: .95rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  a.btn, button { font: inherit; cursor: pointer; text-decoration: none; padding: 9px 16px;
+                  border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--text); }
+  a.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  a.btn:hover, button:hover { filter: brightness(1.1); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: .85rem; }
+  ul { padding-left: 20px; margin: 0; }
+  li { margin-bottom: 8px; }
+  footer { margin-top: 40px; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <span class="badge">Live on Solana devnet</span>
+  <h1>Secure Counter</h1>
+  <p class="lead">A Solana program where only the owner can change a counter. Built with signer checks, an ownership constraint and overflow-safe math.</p>
+
+  <div class="card">
+    <div class="label">Program ID (devnet)</div>
+    <div class="mono id" id="pid">EeztSJJr74LbY3bKhkjuza9YXuYvCeSMX1GceEQ1L1dJ</div>
+    <div class="row">
+      <a class="btn primary" target="_blank" rel="noopener"
+         href="https://explorer.solana.com/address/EeztSJJr74LbY3bKhkjuza9YXuYvCeSMX1GceEQ1L1dJ?cluster=devnet">View on Solana Explorer</a>
+      <button type="button" id="copy">Copy program ID</button>
+      <a class="btn" target="_blank" rel="noopener" href="REPLACE_WITH_REPO_URL">GitHub repo</a>
+      <a class="btn" target="_blank" rel="noopener" href="REPLACE_WITH_VIDEO_URL">Demo video</a>
+    </div>
+  </div>
+
+  <h2>What it does</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Instruction</th><th>Effect</th><th>Who can call it</th></tr></thead>
+      <tbody>
+        <tr><td><code>initialize</code></td><td>Creates the counter, saves the signer as owner, starts at 0</td><td>Anyone (they become the owner)</td></tr>
+        <tr><td><code>increment</code></td><td>Adds 1 and logs the new value</td><td>Only the owner</td></tr>
+        <tr><td><code>reset</code></td><td>Sets the count back to 0</td><td>Only the owner</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Security checks</h2>
+  <div class="card">
+    <ul>
+      <li><strong>Signer check:</strong> the authority must sign the transaction.</li>
+      <li><strong>Ownership check:</strong> <code>has_one = authority</code> rejects anyone who is not the stored owner (error <code>Unauthorized</code>).</li>
+      <li><strong>Overflow protection:</strong> <code>checked_add</code> returns an error instead of wrapping around.</li>
+    </ul>
+  </div>
+
+  <h2>Built before vs. during the hackathon</h2>
+  <div class="card">
+    <ul>
+      <li><strong>Before (26 Nov):</strong> <code>initialize</code> and <code>increment</code> with the security checks, deployed to devnet during the Solana Rust Bootcamp.</li>
+      <li><strong>During (27-29 Nov):</strong> the <code>reset</code> instruction, code comments, the README and this page.</li>
+    </ul>
+  </div>
+
+  <footer>Rust &middot; Anchor &middot; Solana devnet &middot; Dev3pack Global Hackathon 2026</footer>
+</main>
+<script>
+  document.getElementById('copy').addEventListener('click', function () {
+    var btn = this, id = document.getElementById('pid').textContent.trim();
+    function done() { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy program ID'; }, 1500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(id).then(done, function () {});
+    }
+  });
+</script>
+</body>
+</html>
