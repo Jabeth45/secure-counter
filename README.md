@@ -9,7 +9,7 @@ I built it to practice the basic security checks every Solana program needs. My 
 - **Program ID:** `EeztSJJr74LbY3bKhkjuza9YXuYvCeSMX1GceEQ1L1dJ`
 - **Network:** Solana devnet
 - **Explorer:** https://explorer.solana.com/address/EeztSJJr74LbY3bKhkjuza9YXuYvCeSMX1GceEQ1L1dJ?cluster=devnet
-- **Live page:** REPLACE_WITH_LIVE_PAGE_URL
+- **Live page:** https://github.com/Jabeth45/secure-counter
 - **Demo video (under 3 min):** REPLACE_WITH_VIDEO_URL
 
 ## What it does
