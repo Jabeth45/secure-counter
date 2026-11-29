@@ -17,7 +17,7 @@ EeztSJJr74LbY3bKhkjuza9YXuYvCeSMX1GceEQ1L1dJ
 
 - [View on Solana Explorer](https://explorer.solana.com/address/EeztSJJr74LbY3bKhkjuza9YXuYvCeSMX1GceEQ1L1dJ?cluster=devnet)
 - [View source code](https://github.com/Jabeth45/secure-counter)
-- Demo video (under 3 min):** [Watch the demo video](https://drive.google.com/file/d/16ss9lFaozYPVvoO7QV6BLk-koE8jbCdZ/view?usp=sharing)
+- Video presentation:** [Watch the demo video](https://drive.google.com/file/d/16ss9lFaozYPVvoO7QV6BLk-koE8jbCdZ/view?usp=sharing)
 
 ## Features
 
