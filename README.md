@@ -1,53 +1,69 @@
 # Secure Counter
 
-A small Solana program, written in Rust with Anchor, where a counter can only be changed by its owner.
+A Solana on-chain counter built with **Rust and Anchor**, featuring owner-based authorization and overflow protection.
 
-I built it to practice the basic security checks every Solana program needs. My goal is to work in smart-contract and blockchain security, so I wanted to start with the checks I would look for when auditing someone else's code.
+The program allows users to initialize a counter, increment its value, and reset it. State-changing operations are restricted to the counter's recorded authority.
 
-## Live on devnet
+## Overview
 
-- **Program ID:** `EeztSJJr74LbY3bKhkjuza9YXuYvCeSMX1GceEQ1L1dJ`
-- **Network:** Solana devnet
-- **Explorer:** https://explorer.solana.com/address/EeztSJJr74LbY3bKhkjuza9YXuYvCeSMX1GceEQ1L1dJ?cluster=devnet
-- **Live page:** (https://jabeth45.github.io/secure-counter/)
-- **Demo video (under 3 min):** [Watch the demo video]()
+**Live application:** https://jabeth45.github.io/secure-counter/
 
-## What it does
+**Network:** Solana Devnet
 
-| Instruction | What it does | Who can call it |
+**Program ID:**
+```text
+EeztSJJr74LbY3bKhkjuza9YXuYvCeSMX1GceEQ1L1dJ
+```
+
+- [View on Solana Explorer](https://explorer.solana.com/address/EeztSJJr74LbY3bKhkjuza9YXuYvCeSMX1GceEQ1L1dJ?cluster=devnet)
+- [View source code](https://github.com/Jabeth45/secure-counter)
+- Demo video (under 3 min):** [Watch the demo video]()
+
+## Features
+
+| Instruction | Description | Authorization |
 |---|---|---|
-| `initialize` | Creates the counter, saves the signer as the owner, sets the count to 0 | Anyone (they become the owner) |
-| `increment` | Adds 1 to the count and logs the new value | Only the owner |
-| `reset` | Sets the count back to 0 | Only the owner |
+| `initialize` | Creates the counter account, assigns the signer as its owner, and initializes the count to `0`. | Any signer |
+| `increment` | Increases the counter by one. | Owner only |
+| `reset` | Resets the counter to `0`. | Owner only |
 
-## Security checks
+## Security
 
-- **Signer check.** The authority has to sign the transaction (`Signer<'info>`), so nobody can act on the owner's behalf.
-- **Ownership check.** `has_one = authority` compares the owner stored in the counter with the signer. If they differ, the call fails with the error `Unauthorized`.
-- **Overflow protection.** The count uses `checked_add`, so it returns the error `Overflow` instead of wrapping around.
+The program implements several fundamental security checks:
 
-## What was built before vs. during the hackathon
+- **Signer validation:** Uses Anchor's `Signer<'info>` constraint to require a valid transaction signature.
+- **Ownership validation:** Uses `has_one = authority` to ensure the signer matches the authority stored in the counter account.
+- **Overflow protection:** Uses Rust's `checked_add` to prevent integer overflow during increment operations.
 
-**Before the hackathon (26 Nov 2026):** the `initialize` and `increment` instructions with the signer check, ownership check and overflow protection, deployed to devnet as part of the Solana Rust Bootcamp.
+Unauthorized state-changing attempts return an `Unauthorized` error.
 
-**During the hackathon (27-29 Nov 2026):** the `reset` instruction, code comments, this README and the live page.
+## How to Run
 
-AI tools (Claude) helped me with parts of the code and the documentation. I tested the program myself in Solana Playground.
+You can inspect and interact with the program using Solana Playground.
 
-## How to try it
+1. Open [Solana Playground](https://beta.solpg.io).
+2. Create a new Anchor project.
+3. Replace `src/lib.rs` with the source file from this repository.
+4. Configure a Devnet wallet and obtain Devnet SOL from the [Solana Faucet](https://faucet.solana.com).
+5. Build and deploy the program.
+6. Run `initialize`, followed by `increment` and `reset`.
+7. Test authorization by attempting to increment from a different wallet.
 
-1. Open https://beta.solpg.io and create a new Anchor project.
-2. Replace `src/lib.rs` with the file in this repo.
-3. Create a devnet wallet, get devnet SOL from https://faucet.solana.com, then press Build and Deploy.
-4. In the Test panel, run `initialize`, then `increment`, then `reset`.
-5. Try `increment` from a different wallet. It should fail with "Only the authority can change this counter".
+The unauthorized attempt should fail because the signer does not match the counter's recorded authority.
 
-## Tech
+## Technology Stack
 
-Rust, Anchor, Solana (devnet), Solana Playground.
+- **Rust** — Program logic
+- **Anchor** — Solana program framework
+- **Solana** — Blockchain network
+- **Solana Playground** — Development and testing
 
-## What I would add next
+## Future Improvements
 
-- Tests that run automatically.
-- A simple web page that connects a wallet and calls the instructions.
-- Closing the counter account to get the rent back.
+- Automated program tests.
+- A wallet-connected web interface for interacting with the program.
+- Account closure and rent recovery.
+
+## Acknowledgements
+
+AI tools, including Claude, assisted with parts of the code and documentation. The program was tested in Solana Playground.
